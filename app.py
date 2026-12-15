@@ -8,11 +8,6 @@ import streamlit as st
 st.set_page_config(page_title="CKD Predictor", page_icon="🩺", layout="centered")
 
 # ------------------------------------------------------------------
-# 1) Load everything the notebook trained (saved by export_model_cell.py)
-# ------------------------------------------------------------------
-MODEL_PATH = Path(r"F:\CKD_project\model\ckd_model.joblib").parent / "ckd_model.joblib"
-
-# ------------------------------------------------------------------
 # 1) Load trained model bundle
 # ------------------------------------------------------------------
 
@@ -44,18 +39,6 @@ RANGES = B["ranges"]
 def load_bundle():
     return joblib.load(MODEL_PATH)
 
-
-if not MODEL_PATH.exists():
-    st.error(f"Model file not found: {MODEL_PATH}\n\n"
-             "Run the notebook, then run the export cell to create ckd_model.joblib "
-             "and put it in the same folder as app.py.")
-    st.stop()
-
-B = load_bundle()
-FEATURES = B["features"]
-DISEASE_ORDER = B["disease_order"]
-THRESHOLD = B["stage1_threshold"]
-RANGES = B["ranges"]  # {feature: (min, median, max)}
 
 # ------------------------------------------------------------------
 # 2) Input definitions (label + unit + Arabic name + widget type)
