@@ -123,6 +123,8 @@ Stage 2 is evaluated on the diseased subset, after filtering out healthy records
 
 These values are reproduced from the evaluation outputs saved in the project notebook. Performance on other data may differ.
 
+> **Note:** in a feature-importance check (shuffling one input at a time on the dataset), the Stage 1 model depended almost entirely on **Bicarbonate**. Shuffling it dropped the ROC-AUC from about 0.96 to about 0.52, while shuffling any other input changed it by less than 0.001. See [Limitations](#limitations-and-future-improvements).
+
 ## Tech Stack
 
 - **Python** — application and model development
@@ -149,6 +151,8 @@ CKD_medical_project/
 
 ## Run Locally
 
+> Requires **Python 3.13** (the version used for development and deployment).
+
 ### 1. Clone the repository
 
 ```bash
@@ -162,7 +166,7 @@ cd CKD_medical_project
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux:**
@@ -209,11 +213,23 @@ To reproduce the model:
 
 ### Important: Scikit-learn Version Compatibility
 
-The model bundle is serialized with Joblib and contains Scikit-learn estimators. Scikit-learn does not guarantee that models saved with one version can be safely loaded with a different version. Use the **same Scikit-learn version used when the bundle was exported** in the local and deployment environments. When retraining and exporting, update `requirements.txt` to match that environment, then redeploy the app.
+The model bundle is serialized with Joblib and contains Scikit-learn estimators. Scikit-learn does not guarantee that models saved with one version can be safely loaded with a different version. The current bundle was exported with **Scikit-learn 1.9.0**, so `requirements.txt` pins `scikit-learn==1.9.0` (together with fixed versions of the other libraries). Loading it with a different version can fail with errors such as `Tree.__cinit__` in `sklearn/tree/_tree.pyx`.
+
+When retraining and exporting, update `requirements.txt` to match the environment used for the export, then redeploy the app.
 
 Only load Joblib files that you trust.
 
+## Deployment (Streamlit Community Cloud)
+
+1. Push the repository to GitHub, including `model/ckd_model.joblib` and the pinned `requirements.txt`.
+2. On [share.streamlit.io](https://share.streamlit.io), choose **New app** and select the repository, branch and `app.py`.
+3. Under **Advanced settings**, select **Python 3.13**. The Python version can only be chosen when the app is created; to change it, delete the app and create it again.
+4. Click **Deploy**.
+
 ## Limitations and Future Improvements
+
+- **Dependence on a single feature:** the model relies almost entirely on Bicarbonate. Changing the other inputs has very little effect on the prediction.
+- **Likely synthetic data:** the dataset has very regular value ranges and integer-rounded lab values, so the reported metrics are not clinical evidence.
 
 - Validate the model on an independent, appropriately documented dataset.
 - Add end-to-end evaluation of the full two-stage prediction path.
@@ -225,7 +241,7 @@ Only load Joblib files that you trust.
 ## Author
 
 **Mostafa Anany**  
-Aspiring AI Engineer | Machine Learning | Data Analysis | AI Automation
+ AI Engineer 
 
 - GitHub: [mosta3aGam2L](https://github.com/mosta3aGam2L)
 - LinkedIn: [Mostafa Anany](https://www.linkedin.com/in/mostafa-anany-eng/)
