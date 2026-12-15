@@ -12,6 +12,33 @@ st.set_page_config(page_title="CKD Predictor", page_icon="🩺", layout="centere
 # ------------------------------------------------------------------
 MODEL_PATH = Path(r"F:\CKD_project\model\ckd_model.joblib").parent / "ckd_model.joblib"
 
+# ------------------------------------------------------------------
+# 1) Load trained model bundle
+# ------------------------------------------------------------------
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "model" / "ckd_model.joblib"
+
+
+@st.cache_resource
+def load_bundle(model_path):
+    return joblib.load(model_path)
+
+
+if not MODEL_PATH.is_file():
+    st.error(
+        f"Model file not found at: {MODEL_PATH}\n\n"
+        "Make sure model/ckd_model.joblib exists in the project folder."
+    )
+    st.stop()
+
+B = load_bundle(str(MODEL_PATH))
+
+FEATURES = B["features"]
+DISEASE_ORDER = B["disease_order"]
+THRESHOLD = B["stage1_threshold"]
+RANGES = B["ranges"]
+
 
 @st.cache_resource
 def load_bundle():
